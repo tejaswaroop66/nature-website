@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terra Infinita — World's Wild Places</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Bebas+Neue&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a08;
+    --parchment: #f5f0e8;
+    --sand: #c9b99a;
+    --rust: #b85c2c;
+    --ice: #a8ccd7;
+    --forest: #2d5a27;
+    --gold: #d4a843;
+    --snow: #eef4f7;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--ink);
+    color: var(--parchment);
+    font-family: 'Cormorant Garamond', serif;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* ── HERO ── */
+  #hero {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 60%, #1a2a1a 0%, #050805 60%, #000 100%);
+  }
+
+  #hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 40% at 50% 80%, rgba(45,90,39,0.25) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 30% at 20% 20%, rgba(168,204,215,0.1) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 25% at 80% 10%, rgba(212,168,67,0.08) 0%, transparent 60%);
+    animation: atmospherePulse 8s ease-in-out infinite alternate;
+  }
+
+  @keyframes atmospherePulse {
+    from { opacity: 0.6; }
+    to   { opacity: 1; }
+  }
+
+  /* star field */
+  #stars { position: absolute; inset: 0; pointer-events: none; }
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle var(--d,3s) ease-in-out infinite alternate;
+  }
+  @keyframes twinkle { from { opacity:0.1; } to { opacity:0.9; } }
+
+  /* mountain silhouette */
+  #mountains-svg {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    width: 100%;
+    opacity: 0.55;
+  }
+
+  .hero-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    opacity: 0.8;
+    text-transform: uppercase;
+    animation: fadeUp 1.2s ease both;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 12vw, 10rem);
+    letter-spacing: 0.05em;
+    line-height: 0.9;
+    text-align: center;
+    background: linear-gradient(160deg, #fff 0%, var(--sand) 50%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: fadeUp 1.2s 0.2s ease both;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-sub {
+    font-style: italic;
+    font-size: clamp(1rem, 2vw, 1.4rem);
+    color: var(--sand);
+    opacity: 0.85;
+    margin-top: 1rem;
+    animation: fadeUp 1.2s 0.4s ease both;
+    letter-spacing: 0.05em;
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 2.5rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--sand);
+    opacity: 0.5;
+    animation: bounce 2s infinite;
+  }
+
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50%      { transform: translateY(8px); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 3rem;
+    background: linear-gradient(180deg, rgba(0,0,0,0.7) 0%, transparent 100%);
+    backdrop-filter: blur(4px);
+  }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--sand);
+    text-decoration: none;
+    opacity: 0.7;
+    transition: opacity 0.3s;
+  }
+
+  .nav-links a:hover { opacity: 1; color: var(--gold); }
+
+  /* ── REGION SELECTOR ── */
+  #regions {
+    padding: 6rem 4rem;
+    background: var(--ink);
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 5rem;
+  }
+
+  .section-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    letter-spacing: 0.05em;
+    background: linear-gradient(135deg, #fff 0%, var(--sand) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1;
+  }
+
+  /* ── FILTER TABS ── */
+  .filter-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 3.5rem;
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    border: 1px solid rgba(201,185,154,0.3);
+    background: transparent;
+    color: var(--sand);
+    padding: 0.6rem 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    border-radius: 0;
+  }
+
+  .tab-btn:hover, .tab-btn.active {
+    background: var(--gold);
+    color: var(--ink);
+    border-color: var(--gold);
+  }
+
+  /* ── GRID ── */
+  .places-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5px;
+    background: rgba(201,185,154,0.1);
+  }
+
+  .place-card {
+    position: relative;
+    aspect-ratio: 4/3;
+    overflow: hidden;
+    cursor: pointer;
+    background: #111;
+  }
+
+  .place-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.7s cubic-bezier(0.23,1,0.32,1), filter 0.5s;
+    filter: saturate(0.8) brightness(0.85);
+  }
+
+  .place-card:hover img {
+    transform: scale(1.08);
+    filter: saturate(1.1) brightness(0.7);
+  }
+
+  .card-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.1) 50%, transparent 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 1.8rem;
+    transition: background 0.4s;
+  }
+
+  .place-card:hover .card-overlay {
+    background: linear-gradient(0deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.4) 60%, rgba(0,0,0,0.1) 100%);
+  }
+
+  .card-type {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.4rem;
+  }
+
+  .card-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.9rem;
+    letter-spacing: 0.05em;
+    line-height: 1;
+    color: #fff;
+  }
+
+  .card-region {
+    font-style: italic;
+    font-size: 0.85rem;
+    color: var(--sand);
+    margin-top: 0.3rem;
+    opacity: 0.8;
+  }
+
+  .card-tags {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.8rem;
+    flex-wrap: wrap;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.4s 0.05s;
+  }
+
+  .place-card:hover .card-tags {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    padding: 0.25rem 0.6rem;
+    border: 1px solid rgba(212,168,67,0.5);
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+
+  /* featured big card */
+  .place-card.featured {
+    grid-column: span 2;
+    aspect-ratio: 16/7;
+  }
+
+  /* ── MODAL / DETAIL VIEW ── */
+  #modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(0,0,0,0.97);
+    display: none;
+    overflow-y: auto;
+  }
+
+  #modal-overlay.open { display: block; }
+
+  .modal-inner {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .modal-hero {
+    position: relative;
+    height: 65vh;
+    min-height: 400px;
+    overflow: hidden;
+  }
+
+  .modal-hero-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: zoomIn 8s ease forwards;
+  }
+
+  @keyframes zoomIn {
+    from { transform: scale(1.1); }
+    to   { transform: scale(1); }
+  }
+
+  .modal-hero-grad {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0.3) 0%, transparent 40%, rgba(0,0,0,0.85) 100%);
+  }
+
+  .modal-close {
+    position: fixed;
+    top: 1.5rem;
+    right: 2rem;
+    z-index: 210;
+    background: none;
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #fff;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    padding: 0.6rem 1.2rem;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .modal-close:hover {
+    background: var(--rust);
+    border-color: var(--rust);
+  }
+
+  .modal-title-block {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 3rem;
+    right: 3rem;
+  }
+
+  .modal-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  .modal-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 7vw, 6rem);
+    letter-spacing: 0.04em;
+    line-height: 0.9;
+    color: #fff;
+    text-shadow: 0 4px 40px rgba(0,0,0,0.6);
+  }
+
+  .modal-body {
+    padding: 3rem 3rem 5rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .modal-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 1px;
+    background: rgba(201,185,154,0.15);
+    margin-bottom: 3rem;
+  }
+
+  .fact-box {
+    background: rgba(255,255,255,0.03);
+    padding: 1.2rem;
+  }
+
+  .fact-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+
+  .fact-value {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--parchment);
+  }
+
+  .modal-desc {
+    font-size: 1.1rem;
+    line-height: 1.9;
+    color: var(--sand);
+    max-width: 72ch;
+    margin-bottom: 3rem;
+  }
+
+  /* gallery inside modal */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    margin-bottom: 3rem;
+  }
+
+  .gallery-grid img {
+    width: 100%;
+    aspect-ratio: 4/3;
+    object-fit: cover;
+    filter: saturate(0.85);
+    transition: filter 0.4s, transform 0.4s;
+    cursor: zoom-in;
+  }
+
+  .gallery-grid img:hover { filter: saturate(1.2); transform: scale(1.02); }
+
+  .gallery-grid .wide { grid-column: span 2; }
+
+  /* 360 embed */
+  .view360-wrap {
+    margin-bottom: 3rem;
+  }
+
+  .view360-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .view360-label::before {
+    content: '⟳';
+    font-size: 1rem;
+    animation: spin 4s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .view360-iframe {
+    width: 100%;
+    height: 480px;
+    border: none;
+    background: #0a0a0a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .view360-placeholder {
+    width: 100%;
+    height: 480px;
+    background: linear-gradient(135deg, #0d1a0d 0%, #1a2a2a 50%, #0d0d1a 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    border: 1px solid rgba(212,168,67,0.2);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .view360-placeholder::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 30px,
+      rgba(212,168,67,0.03) 30px,
+      rgba(212,168,67,0.03) 60px
+    );
+  }
+
+  .globe-icon {
+    font-size: 4rem;
+    animation: spin 20s linear infinite;
+    opacity: 0.4;
+  }
+
+  .view360-text {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    opacity: 0.7;
+  }
+
+  /* video section */
+  .video-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    margin-bottom: 3rem;
+  }
+
+  .video-thumb {
+    position: relative;
+    aspect-ratio: 16/9;
+    cursor: pointer;
+    overflow: hidden;
+    background: #111;
+  }
+
+  .video-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.6);
+    transition: filter 0.4s, transform 0.5s;
+  }
+
+  .video-thumb:hover img { filter: brightness(0.4); transform: scale(1.04); }
+
+  .play-btn {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .play-circle {
+    width: 60px; height: 60px;
+    border: 2px solid rgba(255,255,255,0.7);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(6px);
+    background: rgba(255,255,255,0.1);
+    transition: all 0.3s;
+  }
+
+  .video-thumb:hover .play-circle {
+    background: var(--gold);
+    border-color: var(--gold);
+    transform: scale(1.1);
+  }
+
+  .play-circle::after {
+    content: '';
+    border-left: 18px solid white;
+    border-top: 11px solid transparent;
+    border-bottom: 11px solid transparent;
+    margin-left: 4px;
+  }
+
+  .video-title {
+    position: absolute;
+    bottom: 1rem;
+    left: 1rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--sand);
+    text-transform: uppercase;
+  }
+
+  /* ── WORLD MAP STRIP ── */
+  #world-map {
+    padding: 5rem 4rem;
+    background: #060806;
+    border-top: 1px solid rgba(201,185,154,0.1);
+    border-bottom: 1px solid rgba(201,185,154,0.1);
+    text-align: center;
+  }
+
+  .map-wrap {
+    position: relative;
+    max-width: 900px;
+    margin: 3rem auto 0;
+  }
+
+  .map-wrap svg { width: 100%; height: auto; opacity: 0.3; }
+
+  .map-pin {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    cursor: pointer;
+    transition: transform 0.3s;
+  }
+
+  .map-pin:hover { transform: translate(-50%, -110%) scale(1.3); }
+
+  .pin-dot {
+    width: 10px; height: 10px;
+    background: var(--gold);
+    border-radius: 50%;
+    box-shadow: 0 0 0 0 rgba(212,168,67,0.4);
+    animation: ping 2s infinite;
+  }
+
+  @keyframes ping {
+    0%,100% { box-shadow: 0 0 0 0 rgba(212,168,67,0.4); }
+    50%      { box-shadow: 0 0 0 10px rgba(212,168,67,0); }
+  }
+
+  .pin-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.5rem;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    white-space: nowrap;
+    text-align: center;
+    margin-top: 3px;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 4rem;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid rgba(201,185,154,0.08);
+    flex-wrap: wrap;
+    gap: 2rem;
+  }
+
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+  }
+
+  .footer-text {
+    font-style: italic;
+    color: var(--sand);
+    opacity: 0.5;
+    font-size: 0.9rem;
+  }
+
+  .footer-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    color: var(--sand);
+    opacity: 0.3;
+    text-transform: uppercase;
+  }
+
+  /* responsive */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    #regions { padding: 3rem 1rem; }
+    .place-card.featured { grid-column: span 1; aspect-ratio: 4/3; }
+    .gallery-grid { grid-template-columns: 1fr 1fr; }
+    .gallery-grid .wide { grid-column: span 1; }
+    .video-row { grid-template-columns: 1fr; }
+    .modal-body { padding: 2rem 1.2rem 4rem; }
+    footer { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">Terra Infinita</a>
+  <ul class="nav-links">
+    <li><a href="#regions">Explore</a></li>
+    <li><a href="#mountains-section">Mountains</a></li>
+    <li><a href="#forests-section">Forests</a></li>
+    <li><a href="#world-map">World Map</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div id="stars"></div>
+
+  <!-- mountain silhouette SVG -->
+  <svg id="mountains-svg" viewBox="0 0 1440 320" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="mtnGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#2d5a27" stop-opacity="0.8"/>
+        <stop offset="100%" stop-color="#0a0a08" stop-opacity="1"/>
+      </linearGradient>
+      <linearGradient id="snowGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#eef4f7" stop-opacity="0.9"/>
+        <stop offset="60%" stop-color="#a8ccd7" stop-opacity="0.3"/>
+        <stop offset="100%" stop-color="#0a0a08" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <!-- back range -->
+    <path d="M0,320 L0,200 L80,140 L160,180 L220,100 L300,160 L380,80 L460,140 L520,60 L600,130 L680,50 L760,110 L820,40 L900,100 L960,30 L1040,90 L1100,20 L1180,80 L1240,50 L1300,100 L1380,70 L1440,120 L1440,320 Z" fill="url(#mtnGrad)" opacity="0.5"/>
+    <!-- front range -->
+    <path d="M0,320 L0,240 L100,200 L160,220 L240,160 L320,210 L400,150 L480,200 L560,130 L640,185 L700,120 L780,170 L840,110 L920,165 L980,105 L1060,160 L1120,100 L1200,155 L1280,120 L1360,165 L1440,140 L1440,320 Z" fill="url(#mtnGrad)" opacity="0.7"/>
+    <!-- snow caps -->
+    <path d="M520,60 L540,80 L500,80 Z M680,50 L700,72 L660,72 Z M820,40 L845,65 L795,65 Z M960,30 L985,58 L935,58 Z M1100,20 L1128,52 L1072,52 Z M1240,50 L1262,75 L1218,75 Z" fill="url(#snowGrad)" opacity="0.8"/>
+  </svg>
+
+  <span class="hero-label">20 Legendary Destinations</span>
+  <h1 class="hero-title">Terra<br>Infinita</h1>
+  <p class="hero-sub">Mountains · Forests · Deserts · Coastlines</p>
+  <span class="hero-scroll">↓ &nbsp; Scroll to Explore</span>
+</section>
+
+<!-- PLACES GRID -->
+<section id="regions">
+  <div class="section-header">
+    <span class="section-eyebrow">The World's Wild Places</span>
+    <h2 class="section-title" id="mountains-section">Choose Your Wilderness</h2>
+  </div>
+
+  <div class="filter-tabs">
+    <button class="tab-btn active" onclick="filterCards('all')">All</button>
+    <button class="tab-btn" onclick="filterCards('mountain')">Mountains</button>
+    <button class="tab-btn" onclick="filterCards('forest')">Forests</button>
+    <button class="tab-btn" onclick="filterCards('desert')">Deserts</button>
+    <button class="tab-btn" onclick="filterCards('coast')">Coastlines</button>
+  </div>
+
+  <div class="places-grid" id="placesGrid"></div>
+</section>
+
+<!-- WORLD MAP -->
+<section id="world-map">
+  <span class="section-eyebrow">Geographic Footprint</span>
+  <h2 class="section-title">Around the Globe</h2>
+
+  <div class="map-wrap" id="mapWrap">
+    <!-- Simplified world outline SVG -->
+    <svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="rgba(201,185,154,0.4)" stroke-width="1">
+      <ellipse cx="500" cy="250" rx="490" ry="240" stroke="rgba(201,185,154,0.15)" fill="none"/>
+      <!-- rough continents -->
+      <path d="M140,160 Q180,120 220,130 Q260,115 280,140 Q300,160 290,200 Q270,230 240,240 Q200,245 170,220 Q130,200 140,160Z" fill="rgba(201,185,154,0.12)" stroke="rgba(201,185,154,0.3)"/>
+      <path d="M200,250 Q230,240 260,260 Q280,280 270,310 Q250,340 220,345 Q190,340 175,315 Q165,290 180,265Z" fill="rgba(201,185,154,0.12)"/>
+      <path d="M300,130 Q380,100 470,110 Q540,120 580,150 Q610,175 610,210 Q615,260 590,290 Q560,320 520,330 Q480,340 440,325 Q390,305 360,280 Q320,250 305,210 Q290,175 300,130Z" fill="rgba(201,185,154,0.12)"/>
+      <path d="M310,310 Q360,290 400,300 Q430,310 445,340 Q455,370 435,395 Q410,415 380,410 Q345,400 325,375 Q305,350 310,310Z" fill="rgba(201,185,154,0.12)"/>
+      <path d="M580,120 Q640,105 700,115 Q750,125 785,155 Q810,185 800,220 Q785,255 750,270 Q710,280 670,265 Q630,245 610,215 Q590,185 580,155Z" fill="rgba(201,185,154,0.12)"/>
+      <path d="M650,280 Q690,265 730,275 Q760,290 770,320 Q775,350 755,370 Q730,385 700,378 Q665,365 650,340 Q635,315 650,280Z" fill="rgba(201,185,154,0.12)"/>
+      <path d="M780,100 Q850,80 920,100 Q970,120 980,170 Q985,220 950,250 Q910,275 865,270 Q820,260 795,230 Q770,200 775,160Z" fill="rgba(201,185,154,0.12)"/>
+      <path d="M820,300 Q870,280 910,295 Q945,315 945,350 Q940,385 910,395 Q875,400 850,380 Q825,360 820,330Z" fill="rgba(201,185,154,0.12)"/>
+    </svg>
+    <!-- pins injected by JS -->
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Terra Infinita</div>
+  <p class="footer-text">The earth has music for those who listen.</p>
+  <span class="footer-tag">v1.0 &nbsp;·&nbsp; 20 Destinations &nbsp;·&nbsp; Dockerized</span>
+</footer>
+
+<!-- MODAL -->
+<div id="modal-overlay">
+  <button class="modal-close" onclick="closeModal()">✕ &nbsp; CLOSE</button>
+  <div class="modal-inner" id="modalInner"></div>
+</div>
+
+<script>
+// ── PLACES DATA ──────────────────────────────────────────────────────────────
+const places = [
+  {
+    id: 'leh-ladakh',
+    name: 'Leh · Ladakh',
+    region: 'Jammu & Kashmir, India',
+    type: 'mountain',
+    tags: ['High Altitude','Buddhist Culture','Himalayas'],
+    elevation: '3,524 m',
+    country: 'India',
+    area: '59,146 km²',
+    bestTime: 'Jun – Sep',
+    img: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1591018653181-4fd8a1e5e1f7?w=600&q=75',
+      'https://images.unsplash.com/photo-1589308454676-22b4b7f83b4a?w=600&q=75',
+      'https://images.unsplash.com/photo-1574169208507-84376144848b?w=600&q=75',
+      'https://images.unsplash.com/photo-1548013146-72479768bada?w=600&q=75',
+      'https://images.unsplash.com/photo-1606041008023-472dfb5e530f?w=600&q=75',
+    ],
+    desc: 'Leh-Ladakh is a high-altitude cold desert nestled between the Great Himalayas and Karakoram ranges. Home to ancient Buddhist monasteries perched on dramatic cliffs, pristine mountain lakes like Pangong Tso, and some of the world\'s most breathtaking landscapes. The region sits at elevations above 3,500 m, offering stark yet otherworldly terrain.',
+    featured: true,
+    mapX: 63, mapY: 33,
+    video1: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=600',
+    video2: 'https://images.unsplash.com/photo-1591018653181-4fd8a1e5e1f7?w=600',
+    v1title: 'Pangong Tso Lake at Sunrise',
+    v2title: 'Monasteries of the Himalayas',
+  },
+  {
+    id: 'mt-everest',
+    name: 'Mt. Everest',
+    region: 'Nepal / Tibet',
+    type: 'mountain',
+    tags: ['8,848 m','World\'s Highest','UNESCO'],
+    elevation: '8,848 m',
+    country: 'Nepal / China',
+    area: 'Sagarmatha NP',
+    bestTime: 'Mar – May',
+    img: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?w=600&q=75',
+      'https://images.unsplash.com/photo-1612214099960-b9eb3e9ef30c?w=600&q=75',
+      'https://images.unsplash.com/photo-1486870591958-9b9d0d1dda99?w=600&q=75',
+      'https://images.unsplash.com/photo-1455156218388-5e61b526818b?w=600&q=75',
+      'https://images.unsplash.com/photo-1504233529578-6d46baba6d34?w=600&q=75',
+    ],
+    desc: 'Mount Everest — Sagarmatha in Nepali, Chomolungma in Tibetan — is the highest point on Earth at 8,848.86 m. First summited in 1953 by Sir Edmund Hillary and Tenzing Norgay, it remains the ultimate mountaineering objective. The surrounding Sagarmatha National Park is a UNESCO World Heritage Site teeming with Sherpa culture and glacial wonder.',
+    featured: false,
+    mapX: 67, mapY: 40,
+    video1: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600',
+    video2: 'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?w=600',
+    v1title: 'The Death Zone — 8000m+',
+    v2title: 'Khumbu Icefall Timelapse',
+  },
+  {
+    id: 'sikkim',
+    name: 'Sikkim',
+    region: 'Northeast Himalayas, India',
+    type: 'forest',
+    tags: ['Biodiversity','Kanchenjunga','Cloud Forest'],
+    elevation: '280 – 8,586 m',
+    country: 'India',
+    area: '7,096 km²',
+    bestTime: 'Oct – Dec',
+    img: 'https://images.unsplash.com/photo-1566837945700-30057527ade0?w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1503195462676-73f6ef72aaf8?w=600&q=75',
+      'https://images.unsplash.com/photo-1586788680434-30d324b2d46f?w=600&q=75',
+      'https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=600&q=75',
+      'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=600&q=75',
+      'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&q=75',
+    ],
+    desc: 'Sikkim is India\'s smallest yet most bio-diverse state, cradling over 5,000 species of flowering plants, 550 orchid varieties, and the world\'s third highest peak — Kanchenjunga. Rhododendron forests blaze crimson and pink each spring, while misty valleys host Buddhist monasteries and cardamom plantations.',
+    featured: false,
+    mapX: 66, mapY: 38,
+    video1: 'https://images.unsplash.com/photo-1566837945700-30057527ade0?w=600',
+    video2: 'https://images.unsplash.com/photo-1503195462676-73f6ef72aaf8?w=600',
+    v1title: 'Rhododendron Forests in Bloom',
+    v2title: 'Kanchenjunga Base Camp Trek',
+  },
+  {
+    id: 'alps',
+    name: 'The Alps',
+    region: 'Central Europe',
+    type: 'mountain',
+    tags: ['8 Countries','Glaciers','Ski Resorts'],
+    elevation: '4,808 m (Mont Blanc)',
+    country: 'France / Switzerland / Italy',
+    area: '196,000 km²',
+    bestTime: 'Jun – Sep',
+    img: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=600&q=75',
+      'https://images.unsplash.com/photo-1443930953-06e0c0e5d3e7?w=600&q=75',
+      'https://images.unsplash.com/photo-1491555103944-7c647fd857e6?w=600&q=75',
+      'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=600&q=75',
+      'https://images.unsplash.com/photo-1536625979259-8fce4de1cd62?w=600&q=75',
+    ],
+    desc: 'The Alps stretch 1,200 km across eight European nations, forming Europe\'s greatest mountain barrier. They shelter over 30,000 wildlife species, feed major rivers including the Rhine, Rhône, and Po, and have shaped Western civilization through history, art, and commerce. Mont Blanc at 4,808 m is Europe\'s highest summit.',
+    featured: true,
+    mapX: 49, mapY: 30,
+    video1: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600',
+    video2: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=600',
+    v1title: 'Matterhorn at Golden Hour',
+    v2title: 'Mont Blanc Summit Ridge',
+  },
+  {
+    id: 'andes',
+    name: 'The Andes',
+    region: 'South America',
+    type: 'mountain',
+    tags: ['Longest Range','Patagonia','Volcanoes'],
+    elevation: '6,961 m (Aconcagua)',
+    country: 'Argentina / Chile / Peru',
+    area: '3,500,000 km²',
+    bestTime: 'Nov – Mar',
+    img: 'https://images.unsplash.com/photo-1501854140801-50d01698950b?w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=600&q=75',
+      'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=600&q=75',
+      'https://images.unsplash.com/photo-1418985991508-e47386d96a71?w=600&q=75',
+      'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=600&q=75',
+      'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600&q=75',
+    ],
+    desc: 'The Andes is the world\'s longest continental mountain range at 7,000 km, running the entire western spine of South America. It hosts the highest volcano (Ojos del Salado), the highest navigable lake (Titicaca), and the driest non-polar desert (Atacama). Patagonia\'s Torres del Paine defines rugged wilderness.',
+    featured: false,
+    mapX: 27, mapY: 58,
+    video1: 'https://images.unsplash.com/photo-1501854140801-50d01698950b?w=600',
+    video2: 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=600',
+    v1title: 'Patagonia — Torres del Paine',
+    v2title: 'Aconcagua South Face',
+  },
+  {
+    id: 'amazon',
+    name: 'Amazon Rainforest',
+    region: 'South America',
+    type: 'forest',
+    tags: ['Lungs of Earth','Biodiversity','10% Species'],
+    elevation: '0 – 200 m',
+    country: 'Brazil / Peru / Colombia',
+    area: '5,500,000 km²',
+    bestTime: 'Jun – Nov',
+    img: 'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1444464666168-49d633b86797?w=600&q=75',
+      'https://images.unsplash.com/photo-1502082553048-f009c37129b9?w=600&q=75',
+      'https://images.unsplash.com/photo-1448375240586-882707db888b?w=600&q=75',
+      'https://images.unsplash.com/photo-1518495973542-4542c06a5843?w=600&q=75',
+      'https://images.unsplash.com/photo-1510784722466-f2aa240d0b4f?w=600&q=75',
+    ],
+    desc: 'The Amazon Rainforest is the world\'s largest tropical forest, covering 5.5 million km² — roughly the size of Australia. It generates 20% of Earth\'s oxygen, houses 10% of all species, and is crossed by the mighty Amazon River, the world\'s largest by water discharge. Over 400 indigenous nations call it home.',
+    featured: false,
+    mapX: 28, mapY: 52,
+    video1: 'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?w=600',
+    video2: 'https://images.unsplash.com/photo-1444464666168-49d633b86797?w=600',
+    v1title: 'River of Life — Amazon Dawn',
+    v2title: 'Canopy Layer Biodiversity',
+  },
+  {
+    id: 'sahara',
+    name: 'Sahara Desert',
+    region: 'North Africa',
+    type: 'desert',
+    tags: ['Largest Hot Desert','Dune Seas','Oases'],
+    elevation: '0 – 3,415 m',
+    country: 'Algeria / Morocco / Libya',
+    area: '9,200,000 km²',
+    bestTime: 'Oct – Apr',
+    img: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1516912481808-3406841bd33c?w=600&q=75',
+      'https://images.unsplash.com/photo-1455218873509-8097305ee378?w=600&q=75',
+      'https://images.unsplash.com/photo-1504116906014-8c5d4c4f6d9e?w=600&q=75',
+      'https://images.unsplash.com/photo-1523978591478-c753949ff840?w=600&q=75',
+      'https://images.unsplash.com/photo-1473615695634-8b0f38f8cda2?w=600&q=75',
+    ],
+    desc: 'The Sahara is the world\'s largest hot desert, stretching across 9.2 million km² of North Africa. Far from barren, it contains towering sand dunes (ergs), rocky plateaus (hamadas), ancient caravan routes, and hidden oases. Its star-filled skies and silence create one of Earth\'s most profound experiences.',
+    featured: false,
+    mapX: 48, mapY: 40,
+    video1: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=600',
+    video2: 'https://images.unsplash.com/photo-1516912481808-3406841bd33c?w=600',
+    v1title: 'Erg Chebbi Dunes at Sunset',
+    v2title: 'Sahara Starfield Timelapse',
+  },
+  {
+    id: 'atacama',
+    name: 'Atacama Desert',
+    region: 'Chilean Coast, South America',
+    type: 'desert',
+    tags: ['Driest Desert','Coastal','Salt Flats'],
+    elevation: '2,400 m avg',
+    country: 'Chile',
+    area: '105,000 km²',
+    bestTime: 'Year Round',
+    img: 'https://images.unsplash.com/photo-1518136247453-74e7b5265980?w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1501419758048-9b7b13c9d7e5?w=600&q=75',
+      'https://images.unsplash.com/photo-1518136247453-74e7b5265980?w=600&q=75',
+      'https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=600&q=75',
+      'https://images.unsplash.com/photo-1531765408077-9a1f85f90df1?w=600&q=75',
+      'https://images.unsplash.com/photo-1508739773434-c26b3d09e071?w=600&q=75',
+    ],
+    desc: 'The Atacama is Earth\'s driest non-polar desert, hugging Chile\'s Pacific coast alongside the Andes. Some weather stations here have never recorded rain. The landscape shifts dramatically: salt flats, geysers, pink flamingo lagoons, and moonscapes, all backdropped by the Pacific Ocean and volcanic peaks over 6,000 m.',
+    featured: false,
+    mapX: 25, mapY: 63,
+    video1: 'https://images.unsplash.com/photo-1518136247453-74e7b5265980?w=600',
+    video2: 'https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=600',
+    v1title: 'Salt Flats Reflections at Dawn',
+    v2title: 'Pacific Coast Fog Meets Desert',
+  },
+  {
+    id: 'fjords-norway',
+    name: 'Norwegian Fjords',
+    region: 'Western Norway',
+    type: 'coast',
+    tags: ['UNESCO','Glacial','Coastal Mountains'],
+    elevation: '0 – 2,469 m',
+    country: 'Norway',
+    area: '55,000 km² (Hardangervidda)',
+    bestTime: 'May – Sep',
+    img: 'https://images.unsplash.com/photo-1520769490895-4a10ef72c61c?w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1601439678777-b2b5d4400e5e?w=600&q=75',
+      'https://images.unsplash.com/photo-1531604250646-2f0e2b6a1d09?w=600&q=75',
+      'https://images.unsplash.com/photo-1531218614640-b4e8ea3d6b4c?w=600&q=75',
+      'https://images.unsplash.com/photo-1531218614640-b4e8ea3d6b4c?w=600&q=75',
+      'https://images.unsplash.com/photo-1501854140801-50d01698950b?w=600&q=75',
+    ],
+    desc: 'Norway\'s fjords are narrow arms of sea between towering cliffs, carved by glaciers over millions of years. The Geirangerfjord and Nærøyfjord are UNESCO World Heritage Sites. Summer brings the Midnight Sun, waterfalls cascade thousands of metres, and tiny colourful villages cling to near-vertical slopes above the deep blue water.',
+    featured: false,
+    mapX: 48, mapY: 20,
+    video1: 'https://images.unsplash.com/photo-1520769490895-4a10ef72c61c?w=600',
+    video2: 'https://images.unsplash.com/photo-1601439678777-b2b5d4400e5e?w=600',
+    v1title: 'Geirangerfjord Aerial View',
+    v2title: 'Midnight Sun on the Water',
+  },
+  {
+    id: 'congo-rainforest',
+    name: 'Congo Basin Forest',
+    region: 'Central Africa',
+    type: 'forest',
+    tags: ["World's 2nd Largest","Gorillas","River Basin"],
+    elevation: '300 – 600 m',
+    country: 'DRC / Congo / Cameroon',
+    area: '3,700,000 km²',
+    bestTime: 'Jun – Aug',
+    img: 'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1448375240586-882707db888b?w=600&q=75',
+      'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&q=75',
+      'https://images.unsplash.com/photo-1518495973542-4542c06a5843?w=600&q=75',
+      'https://images.unsplash.com/photo-1473615695634-8b0f38f8cda2?w=600&q=75',
+      'https://images.unsplash.com/photo-1502082553048-f009c37129b9?w=600&q=75',
+    ],
+    desc: 'The Congo Basin is home to the world\'s second-largest tropical rainforest, spanning 3.7 million km² across six nations. It harbours critically endangered gorillas, forest elephants, bonobos, and okapi. The Congo River, the world\'s deepest, snakes through this primordial forest where canopy towers reach 60 m high.',
+    featured: false,
+    mapX: 53, mapY: 52,
+    video1: 'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?w=600',
+    video2: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=600',
+    v1title: 'Congo River at Twilight',
+    v2title: 'Mountain Gorilla Encounter',
+  },
+  {
+    id: 'k2-karakoram',
+    name: 'K2 · Karakoram',
+    region: 'Pakistan / China',
+    type: 'mountain',
+    tags: ["World's 2nd Highest","Savage Mountain","Glaciers"],
+    elevation: '8,611 m',
+    country: 'Pakistan / China',
+    area: 'Gilgit-Baltistan',
+    bestTime: 'Jul – Aug',
+    img: 'https://images.unsplash.com/photo-1455218873509-8097305ee378?w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600&q=75',
+      'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?w=600&q=75',
+      'https://images.unsplash.com/photo-1548013146-72479768bada?w=600&q=75',
+      'https://images.unsplash.com/photo-1486870591958-9b9d0d1dda99?w=600&q=75',
+      'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=600&q=75',
+    ],
+    desc: 'K2, the Savage Mountain, is the world\'s second highest peak and considered far more technically demanding than Everest. Located on the China-Pakistan border in the Karakoram range, it rises to 8,611 m with a kill rate among climbers double that of Everest. The surrounding Baltoro Glacier is one of the world\'s longest outside polar regions.',
+    featured: false,
+    mapX: 64, mapY: 34,
+    video1: 'https://images.unsplash.com/photo-1455218873509-8097305ee378?w=600',
+    video2: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600',
+    v1title: 'Baltoro Glacier Trek',
+    v2title: 'K2 South Face — The Abruzzi Spur',
+  },
+  {
+    id: 'patagonia',
+    name: 'Patagonia',
+    region: 'Southern Argentina & Chile',
+    type: 'coast',
+    tags: ['End of the World','Glaciers','Wildlife'],
+    elevation: '0 – 3,375 m',
+    country: 'Argentina / Chile',
+    area: '1,043,000 km²',
+    bestTime: 'Nov – Mar',
+    img: 'https://images.unsplash.com/photo-1531766511038-7f8d09de0fbd?w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=600&q=75',
+      'https://images.unsplash.com/photo-1501854140801-50d01698950b?w=600&q=75',
+      'https://images.unsplash.com/photo-1418985991508-e47386d96a71?w=600&q=75',
+      'https://images.unsplash.com/photo-1531766511038-7f8d09de0fbd?w=600&q=75',
+      'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=600&q=75',
+    ],
+    desc: 'Patagonia is the rugged wilderness at South America\'s southern tip — a land of howling winds, calving glaciers, turquoise lakes, and granite spires. Torres del Paine National Park draws trekkers from around the world. Perito Moreno Glacier advances at 2 m per day, calving thunderous blue walls into Lago Argentino.',
+    featured: false,
+    mapX: 26, mapY: 72,
+    video1: 'https://images.unsplash.com/photo-1531766511038-7f8d09de0fbd?w=600',
+    video2: 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=600',
+    v1title: 'Torres del Paine — The Towers',
+    v2title: 'Perito Moreno Glacier Calving',
+  },
+  {
+    id: 'dolomites',
+    name: 'Dolomites',
+    region: 'Northeastern Italy',
+    type: 'mountain',
+    tags: ['UNESCO','Pink Peaks','Via Ferrata'],
+    elevation: '3,342 m (Marmolada)',
+    country: 'Italy',
+    area: '142,000 ha',
+    bestTime: 'Jun – Sep',
+    img: 'https://images.unsplash.com/photo-1543722530-d2c3201371e7?w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=600&q=75',
+      'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=600&q=75',
+      'https://images.unsplash.com/photo-1491555103944-7c647fd857e6?w=600&q=75',
+      'https://images.unsplash.com/photo-1443930953-06e0c0e5d3e7?w=600&q=75',
+      'https://images.unsplash.com/photo-1536625979259-8fce4de1cd62?w=600&q=75',
+    ],
+    desc: 'The Dolomites are among the most dramatic mountain landscapes on Earth — vertical towers of pale limestone glow rose-pink at sunset in the phenomenon called enrosadira. A UNESCO World Heritage Site, they host the famous Tre Cime di Lavaredo, alpine meadows bursting with wildflowers, and centuries-old Ladin culture.',
+    featured: false,
+    mapX: 50, mapY: 31,
+    video1: 'https://images.unsplash.com/photo-1543722530-d2c3201371e7?w=600',
+    video2: 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=600',
+    v1title: 'Tre Cime at Sunrise (Enrosadira)',
+    v2title: 'Dolomite Via Ferrata Traverse',
+  },
+  {
+    id: 'sundarbans',
+    name: 'Sundarbans',
+    region: 'Bengal Delta, India / Bangladesh',
+    type: 'forest',
+    tags: ['Mangrove','Royal Bengal Tiger','Delta'],
+    elevation: '0 – 10 m',
+    country: 'India / Bangladesh',
+    area: '10,000 km²',
+    bestTime: 'Nov – Feb',
+    img: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1444464666168-49d633b86797?w=600&q=75',
+      'https://images.unsplash.com/photo-1502082553048-f009c37129b9?w=600&q=75',
+      'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&q=75',
+      'https://images.unsplash.com/photo-1518495973542-4542c06a5843?w=600&q=75',
+      'https://images.unsplash.com/photo-1510784722466-f2aa240d0b4f?w=600&q=75',
+    ],
+    desc: 'The Sundarbans is the world\'s largest mangrove forest, sitting in the delta of the Ganges, Brahmaputra, and Meghna rivers. It is the only mangrove forest in the world inhabited by tigers, who have uniquely adapted to swimming through tidal channels. The labyrinthine waterways and root systems create an otherworldly, primal ecosystem.',
+    featured: false,
+    mapX: 67, mapY: 42,
+    video1: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=600',
+    video2: 'https://images.unsplash.com/photo-1444464666168-49d633b86797?w=600',
+    v1title: 'Tidal Channels at Dawn',
+    v2title: 'Royal Bengal Tiger — The Water Hunter',
+  },
+  {
+    id: 'namib-desert',
+    name: 'Namib Desert',
+    region: 'Namibian Coast, Southern Africa',
+    type: 'desert',
+    tags: ['Oldest Desert','Skeleton Coast','Red Dunes'],
+    elevation: '0 – 2,573 m',
+    country: 'Namibia',
+    area: '81,000 km²',
+    bestTime: 'May – Sep',
+    img: 'https://images.unsplash.com/photo-1473615695634-8b0f38f8cda2?w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1523978591478-c753949ff840?w=600&q=75',
+      'https://images.unsplash.com/photo-1455218873509-8097305ee378?w=600&q=75',
+      'https://images.unsplash.com/photo-1516912481808-3406841bd33c?w=600&q=75',
+      'https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=600&q=75',
+      'https://images.unsplash.com/photo-1508739773434-c26b3d09e071?w=600&q=75',
+    ],
+    desc: 'The Namib is the world\'s oldest desert (55–80 million years old), running 2,000 km along the Atlantic coast. Its famous red sand dunes at Sossusvlei reach 300 m, among the world\'s tallest. The eerie Skeleton Coast is littered with whale bones and shipwrecks, fog rolls in from the cold Benguela Current, sustaining unique desert life.',
+    featured: false,
+    mapX: 52, mapY: 60,
+    video1: 'https://images.unsplash.com/photo-1473615695634-8b0f38f8cda2?w=600',
+    video2: 'https://images.unsplash.com/photo-1523978591478-c753949ff840?w=600',
+    v1title: 'Sossusvlei — Dune 45 at Sunrise',
+    v2title: 'Skeleton Coast Fog & Shipwrecks',
+  },
+  {
+    id: 'black-forest',
+    name: 'Black Forest',
+    region: 'Baden-Württemberg, Germany',
+    type: 'forest',
+    tags: ['Fairy Tale','Dense Fir','Rhine Valley'],
+    elevation: '100 – 1,493 m',
+    country: 'Germany',
+    area: '6,009 km²',
+    bestTime: 'Apr – Oct',
+    img: 'https://images.unsplash.com/photo-1518495973542-4542c06a5843?w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&q=75',
+      'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=600&q=75',
+      'https://images.unsplash.com/photo-1448375240586-882707db888b?w=600&q=75',
+      'https://images.unsplash.com/photo-1502082553048-f009c37129b9?w=600&q=75',
+      'https://images.unsplash.com/photo-1510784722466-f2aa240d0b4f?w=600&q=75',
+    ],
+    desc: 'The Schwarzwald (Black Forest) is a dark, dense mountain forest in southwest Germany that inspired the Brothers Grimm fairy tales. Ancient silver fir and spruce form a near-impenetrable canopy, below which timber-framed villages, cuckoo clocks, and thermal spas punctuate the landscape along the Rhine valley edge.',
+    featured: false,
+    mapX: 49, mapY: 27,
+    video1: 'https://images.unsplash.com/photo-1518495973542-4542c06a5843?w=600',
+    video2: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600',
+    v1title: 'Fir Forest Morning Mist',
+    v2title: 'Village Life in the Black Forest',
+  },
+  {
+    id: 'fjordland-nz',
+    name: 'Fiordland',
+    region: 'South Island, New Zealand',
+    type: 'coast',
+    tags: ['Milford Sound','UNESCO','Temperate Rainforest'],
+    elevation: '0 – 2,746 m',
+    country: 'New Zealand',
+    area: '12,607 km²',
+    bestTime: 'Dec – Feb',
+    img: 'https://images.unsplash.com/photo-1531766511038-7f8d09de0fbd?w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=75',
+      'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=600&q=75',
+      'https://images.unsplash.com/photo-1520769490895-4a10ef72c61c?w=600&q=75',
+      'https://images.unsplash.com/photo-1601439678777-b2b5d4400e5e?w=600&q=75',
+      'https://images.unsplash.com/photo-1531766511038-7f8d09de0fbd?w=600&q=75',
+    ],
+    desc: 'Fiordland is New Zealand\'s largest national park and one of the world\'s great wilderness areas. Milford Sound, carved by glaciers, is flanked by sheer rock walls rising 1,200 m and blanketed in hanging valleys and waterfalls. Dolphins, seals, and penguins populate the fjords. Temperate rainforest clings to every vertical surface.',
+    featured: false,
+    mapX: 90, mapY: 70,
+    video1: 'https://images.unsplash.com/photo-1531766511038-7f8d09de0fbd?w=600',
+    video2: 'https://images.unsplash.com/photo-1520769490895-4a10ef72c61c?w=600',
+    v1title: 'Milford Sound — Mirror Lakes',
+    v2title: 'Doubtful Sound by Kayak',
+  },
+  {
+    id: 'taiga-siberia',
+    name: 'Siberian Taiga',
+    region: 'Russia — Siberia',
+    type: 'forest',
+    tags: ['Largest Forest','Boreal','Permafrost'],
+    elevation: '0 – 3,491 m',
+    country: 'Russia',
+    area: '13,300,000 km²',
+    bestTime: 'Jun – Aug',
+    img: 'https://images.unsplash.com/photo-1510784722466-f2aa240d0b4f?w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=600&q=75',
+      'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&q=75',
+      'https://images.unsplash.com/photo-1518495973542-4542c06a5843?w=600&q=75',
+      'https://images.unsplash.com/photo-1444464666168-49d633b86797?w=600&q=75',
+      'https://images.unsplash.com/photo-1502082553048-f009c37129b9?w=600&q=75',
+    ],
+    desc: 'The Siberian Taiga is the world\'s largest biome — a vast boreal forest of larch, pine, spruce, and fir stretching 13 million km² across Russia. It stores more carbon than the Amazon, shelters wolves, bears, and Siberian tigers, and sits atop vast permafrost. In winter, temperatures drop to −50°C. In summer, it bursts with life.',
+    featured: false,
+    mapX: 72, mapY: 18,
+    video1: 'https://images.unsplash.com/photo-1510784722466-f2aa240d0b4f?w=600',
+    video2: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=600',
+    v1title: 'Larch Forest in Autumn Gold',
+    v2title: 'Aurora Borealis over Taiga',
+  },
+  {
+    id: 'coastal-desert',
+    name: 'Skeleton Coast',
+    region: 'Namibian Atlantic Coast',
+    type: 'coast',
+    tags: ['Fog Desert','Shipwrecks','Seal Colonies'],
+    elevation: '0 – 600 m',
+    country: 'Namibia',
+    area: '16,845 km²',
+    bestTime: 'Jun – Sep',
+    img: 'https://images.unsplash.com/photo-1508739773434-c26b3d09e071?w=800&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1473615695634-8b0f38f8cda2?w=600&q=75',
+      'https://images.unsplash.com/photo-1523978591478-c753949ff840?w=600&q=75',
+      'https://images.unsplash.com/photo-1516912481808-3406841bd33c?w=600&q=75',
+      'https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=600&q=75',
+      'https://images.unsplash.com/photo-1455218873509-8097305ee378?w=600&q=75',
+    ],
+    desc: 'The Skeleton Coast is where the Namib Desert meets the cold Atlantic Ocean in Namibia. Dense fog rolls in from the Benguela Current, sustaining a unique ecosystem of lichen-feeding beetles, cape fur seals, and desert lions. The wrecks of hundreds of ships rust along the shore — once called "The Land God Made in Anger."',
+    featured: false,
+    mapX: 51, mapY: 59,
+    video1: 'https://images.unsplash.com/photo-1508739773434-c26b3d09e071?w=600',
+    video2: 'https://images.unsplash.com/photo-1473615695634-8b0f38f8cda2?w=600',
+    v1title: 'Cape Fur Seal Colony',
+    v2title: 'Desert Lions on the Shore',
+  },
+];
+
+// ── RENDER STARS ──────────────────────────────────────────────────────────────
+function makeStars() {
+  const c = document.getElementById('stars');
+  for (let i = 0; i < 180; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${(Math.random()*4+1).toFixed(1)}s;animation-delay:${(Math.random()*4).toFixed(1)}s`;
+    c.appendChild(s);
+  }
+}
+
+// ── RENDER GRID ───────────────────────────────────────────────────────────────
+let currentFilter = 'all';
+
+function renderGrid(filter) {
+  currentFilter = filter;
+  const grid = document.getElementById('placesGrid');
+  grid.innerHTML = '';
+  const filtered = filter === 'all' ? places : places.filter(p => p.type === filter);
+  filtered.forEach((p, i) => {
+    const card = document.createElement('div');
+    card.className = 'place-card' + (p.featured && filter === 'all' ? ' featured' : '');
+    card.style.animationDelay = `${i * 0.05}s`;
+    card.innerHTML = `
+      <img src="${p.img}" alt="${p.name}" loading="lazy">
+      <div class="card-overlay">
+        <span class="card-type">${p.type}</span>
+        <h3 class="card-name">${p.name}</h3>
+        <p class="card-region">${p.region}</p>
+        <div class="card-tags">
+          ${p.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+        </div>
+      </div>`;
+    card.addEventListener('click', () => openModal(p));
+    grid.appendChild(card);
+  });
+}
+
+function filterCards(type) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  renderGrid(type);
+}
+
+// ── MAP PINS ──────────────────────────────────────────────────────────────────
+function renderMapPins() {
+  const wrap = document.getElementById('mapWrap');
+  places.forEach(p => {
+    const pin = document.createElement('div');
+    pin.className = 'map-pin';
+    pin.style.left = p.mapX + '%';
+    pin.style.top  = p.mapY + '%';
+    pin.innerHTML  = `<div class="pin-dot"></div><div class="pin-label">${p.name.split('·')[0].trim()}</div>`;
+    pin.addEventListener('click', () => openModal(p));
+    wrap.appendChild(pin);
+  });
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────────────────
+function openModal(p) {
+  const overlay = document.getElementById('modal-overlay');
+  const inner   = document.getElementById('modalInner');
+
+  const galleryHtml = p.gallery.map((src, i) =>
+    `<img src="${src}" alt="${p.name} ${i+1}" class="${i===0?'wide':''}" loading="lazy">`
+  ).join('');
+
+  inner.innerHTML = `
+    <div class="modal-hero">
+      <img class="modal-hero-img" src="${p.img}" alt="${p.name}">
+      <div class="modal-hero-grad"></div>
+      <div class="modal-title-block">
+        <p class="modal-eyebrow">${p.type.toUpperCase()} &nbsp;·&nbsp; ${p.region}</p>
+        <h2 class="modal-name">${p.name}</h2>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-facts">
+        <div class="fact-box"><span class="fact-label">Elevation</span><span class="fact-value">${p.elevation}</span></div>
+        <div class="fact-box"><span class="fact-label">Country</span><span class="fact-value">${p.country}</span></div>
+        <div class="fact-box"><span class="fact-label">Area</span><span class="fact-value">${p.area}</span></div>
+        <div class="fact-box"><span class="fact-label">Best Season</span><span class="fact-value">${p.bestTime}</span></div>
+      </div>
+
+      <p class="modal-desc">${p.desc}</p>
+
+      <div class="view360-wrap">
+        <div class="view360-label">360° Immersive View</div>
+        <div class="view360-placeholder">
+          <div class="globe-icon">🌐</div>
+          <div class="view360-text">360° Virtual Experience — ${p.name}</div>
+          <div style="font-family:'Space Mono',monospace;font-size:0.55rem;color:var(--sand);opacity:0.4;letter-spacing:0.2em;margin-top:0.5rem">CONNECT TO VR HEADSET FOR FULL IMMERSION</div>
+        </div>
+      </div>
+
+      <div style="font-family:'Space Mono',monospace;font-size:0.65rem;letter-spacing:0.35em;color:var(--gold);text-transform:uppercase;margin-bottom:1rem;">📽 Featured Videos</div>
+      <div class="video-row">
+        <div class="video-thumb">
+          <img src="${p.video1}" alt="video 1" loading="lazy">
+          <div class="play-btn"><div class="play-circle"></div></div>
+          <span class="video-title">${p.v1title}</span>
+        </div>
+        <div class="video-thumb">
+          <img src="${p.video2}" alt="video 2" loading="lazy">
+          <div class="play-btn"><div class="play-circle"></div></div>
+          <span class="video-title">${p.v2title}</span>
+        </div>
+      </div>
+
+      <div style="font-family:'Space Mono',monospace;font-size:0.65rem;letter-spacing:0.35em;color:var(--gold);text-transform:uppercase;margin-bottom:1rem;">🖼 Photo Gallery</div>
+      <div class="gallery-grid">${galleryHtml}</div>
+    </div>`;
+
+  overlay.classList.add('open');
+  overlay.scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+makeStars();
+renderGrid('all');
+renderMapPins();
+</script>
+</body>
+</html>
